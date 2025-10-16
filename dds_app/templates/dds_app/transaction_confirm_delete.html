@@ -1,0 +1,44 @@
+{% extends 'dds_app/base.html' %}
+
+{% block title %}Удаление транзакции - Управление ДДС{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">Вы уверены, что хотите удалить эту транзакцию?</p>
+                
+                <div class="alert alert-warning">
+                    <strong>Дата:</strong> {{ transaction.date|date:"d.m.Y" }}<br>
+                    <strong>Тип:</strong> {{ transaction.type.name }}<br>
+                    <strong>Категория:</strong> {{ transaction.category.name }}<br>
+                    <strong>Подкатегория:</strong> {{ transaction.subcategory.name }}<br>
+                    <strong>Сумма:</strong> {{ transaction.amount|floatformat:2 }} руб.<br>
+                    {% if transaction.comment %}
+                    <strong>Комментарий:</strong> {{ transaction.comment }}
+                    {% endif %}
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'transaction_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Удалить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

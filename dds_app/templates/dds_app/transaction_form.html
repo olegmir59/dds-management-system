@@ -1,0 +1,228 @@
+{% extends 'dds_app/base.html' %}
+
+{% block title %}{{ title }} - Управление ДДС{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="bi bi-receipt"></i> {{ title }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.date.id_for_label }}" class="form-label">{{ form.date.label }}</label>
+                        {{ form.date }}
+                        {% if form.date.errors %}
+                            <div class="text-danger">{{ form.date.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }} *</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="text-danger">{{ form.status.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.type.id_for_label }}" class="form-label">{{ form.type.label }} *</label>
+                        {{ form.type }}
+                        {% if form.type.errors %}
+                            <div class="text-danger">{{ form.type.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">{{ form.category.label }} *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <div class="text-danger">{{ form.category.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.subcategory.id_for_label }}" class="form-label">{{ form.subcategory.label }} *</label>
+                        {{ form.subcategory }}
+                        {% if form.subcategory.errors %}
+                            <div class="text-danger">{{ form.subcategory.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.amount.id_for_label }}" class="form-label">{{ form.amount.label }} *</label>
+                        {{ form.amount }}
+                        {% if form.amount.errors %}
+                            <div class="text-danger">{{ form.amount.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.comment.id_for_label }}" class="form-label">{{ form.comment.label }}</label>
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                            <div class="text-danger">{{ form.comment.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'transaction_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Сохранить
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Функция для загрузки категорий
+    function loadCategories(typeId) {
+        var categorySelect = $('#id_category');
+        var subcategorySelect = $('#id_subcategory');
+        
+        // Сбрасываем подкатегории
+        subcategorySelect.html('<option value="">---------</option>');
+        
+        if (typeId) {
+            $.ajax({
+                url: '{% url "get_categories_by_type" %}',
+                data: {'type_id': typeId},
+                type: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    categorySelect.html('<option value="">---------</option>');
+                    $.each(data, function(index, category) {
+                        categorySelect.append(
+                            $('<option></option>').val(category.id).text(category.name)
+                        );
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Ошибка загрузки категорий:', error);
+                }
+            });
+        } else {
+            categorySelect.html('<option value="">---------</option>');
+        }
+    }
+    
+    // Функция для загрузки подкатегорий
+    function loadSubcategories(categoryId) {
+        var subcategorySelect = $('#id_subcategory');
+        
+        if (categoryId) {
+            $.ajax({
+                url: '{% url "get_subcategories_by_category" %}',
+                data: {'category_id': categoryId},
+                type: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    subcategorySelect.html('<option value="">---------</option>');
+                    $.each(data, function(index, subcategory) {
+                        subcategorySelect.append(
+                            $('<option></option>').val(subcategory.id).text(subcategory.name)
+                        );
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error('Ошибка загрузки подкатегорий:', error);
+                }
+            });
+        } else {
+            subcategorySelect.html('<option value="">---------</option>');
+        }
+    }
+    
+    $(document).ready(function() {
+        // Динамическая фильтрация категорий при выборе типа
+        $('#id_type').on('change', function() {
+            var typeId = $(this).val();
+            loadCategories(typeId);
+        });
+        
+        // Динамическая фильтрация подкатегорий при выборе категории
+        $('#id_category').on('change', function() {
+            var categoryId = $(this).val();
+            loadSubcategories(categoryId);
+        });
+        
+        // Автоматическая загрузка при загрузке страницы, если тип уже выбран
+        var selectedType = $('#id_type').val();
+        if (selectedType) {
+            loadCategories(selectedType);
+            
+            // Если категория тоже уже выбрана, загружаем подкатегории
+            setTimeout(function() {
+                var selectedCategory = $('#id_category').val();
+                if (selectedCategory) {
+                    loadSubcategories(selectedCategory);
+                }
+            }, 500);
+        }
+        
+        // Проверка остатка на счете при вводе суммы
+        $('#id_amount').on('input', function() {
+            var amount = parseFloat($(this).val()) || 0;
+            var typeName = $('#id_type option:selected').text();
+            
+            if (typeName === 'Списание' && amount > 0) {
+                // Получаем текущий остаток через AJAX
+                $.ajax({
+                    url: '{% url "get_current_balance" %}',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function(data) {
+                        var currentBalance = parseFloat(data.balance) || 0;
+                        if (amount > currentBalance) {
+                            var shortage = amount - currentBalance;
+                            $(this).addClass('is-invalid');
+                            $(this).after('<div class="invalid-feedback">Недостаточно средств! Остаток: ' + 
+                                currentBalance.toFixed(2) + ' руб. Недостает: ' + shortage.toFixed(2) + ' руб.</div>');
+                        } else {
+                            $(this).removeClass('is-invalid');
+                            $(this).next('.invalid-feedback').remove();
+                        }
+                    }.bind(this),
+                    error: function() {
+                        console.log('Не удалось получить остаток на счете');
+                    }
+                });
+            } else {
+                $(this).removeClass('is-invalid');
+                $(this).next('.invalid-feedback').remove();
+            }
+        });
+        
+        // Триггер при загрузке страницы для редактирования
+        {% if transaction %}
+        $('#id_type').trigger('change');
+        setTimeout(function() {
+            $('#id_category').val('{{ transaction.category.id }}').trigger('change');
+            setTimeout(function() {
+                $('#id_subcategory').val('{{ transaction.subcategory.id }}');
+            }, 300);
+        }, 300);
+        {% endif %}
+    });
+</script>
+{% endblock %}
+

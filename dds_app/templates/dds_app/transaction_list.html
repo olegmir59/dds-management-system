@@ -1,0 +1,194 @@
+{% extends 'dds_app/base.html' %}
+
+{% block title %}Список транзакций - Управление ДДС{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-list-check"></i> Список транзакций</h1>
+    <a href="{% url 'transaction_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить транзакцию
+    </a>
+</div>
+
+<!-- Фильтры -->
+<div class="filter-section">
+    <h5 class="mb-3"><i class="bi bi-funnel"></i> Фильтры</h5>
+    <form method="get" class="row g-3">
+        <div class="col-md-2">
+            {{ filter_form.date_from.label_tag }}
+            {{ filter_form.date_from }}
+        </div>
+        <div class="col-md-2">
+            {{ filter_form.date_to.label_tag }}
+            {{ filter_form.date_to }}
+        </div>
+        <div class="col-md-2">
+            {{ filter_form.status.label_tag }}
+            {{ filter_form.status }}
+        </div>
+        <div class="col-md-2">
+            {{ filter_form.type.label_tag }}
+            {{ filter_form.type }}
+        </div>
+        <div class="col-md-2">
+            {{ filter_form.category.label_tag }}
+            {{ filter_form.category }}
+        </div>
+        <div class="col-md-2">
+            {{ filter_form.subcategory.label_tag }}
+            {{ filter_form.subcategory }}
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i> Применить фильтры
+            </button>
+            <a href="{% url 'transaction_list' %}" class="btn btn-secondary">
+                <i class="bi bi-x-circle"></i> Сбросить
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Текущий остаток на счете -->
+<div class="alert {% if current_balance >= 0 %}alert-success{% else %}alert-danger{% endif %}">
+    <strong>Текущий остаток на счете:</strong> 
+    {% if current_balance >= 0 %}
+        <span class="text-success">+{{ current_balance|floatformat:2 }} руб.</span>
+    {% else %}
+        <span class="text-danger">{{ current_balance|floatformat:2 }} руб.</span>
+    {% endif %}
+</div>
+
+<!-- Итоговая сумма по фильтру -->
+{% if total_amount != current_balance %}
+<div class="alert alert-info">
+    <strong>Итоговая сумма по фильтру:</strong> 
+    {% if total_amount >= 0 %}
+        <span class="text-success">+{{ total_amount|floatformat:2 }} руб.</span>
+    {% else %}
+        <span class="text-danger">{{ total_amount|floatformat:2 }} руб.</span>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Таблица транзакций -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Дата</th>
+                <th>Статус</th>
+                <th>Тип</th>
+                <th>Категория</th>
+                <th>Подкатегория</th>
+                <th>Сумма</th>
+                <th>Комментарий</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transaction in transactions %}
+            <tr>
+                <td>{{ transaction.date|date:"d.m.Y" }}</td>
+                <td><span class="badge bg-secondary">{{ transaction.status.name }}</span></td>
+                <td><span class="badge bg-info">{{ transaction.type.name }}</span></td>
+                <td>{{ transaction.category.name }}</td>
+                <td>{{ transaction.subcategory.name }}</td>
+                <td>
+                    {% if transaction.type.name == 'Списание' %}
+                        <strong class="text-danger">{{ transaction.get_display_amount|floatformat:2 }} руб.</strong>
+                    {% else %}
+                        <strong class="text-success">{{ transaction.get_display_amount|floatformat:2 }} руб.</strong>
+                    {% endif %}
+                </td>
+                <td>{{ transaction.comment|truncatewords:10 }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'transaction_edit' transaction.pk %}" 
+                           class="btn btn-outline-primary" 
+                           title="Редактировать">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{% url 'transaction_delete' transaction.pk %}" 
+                           class="btn btn-outline-danger" 
+                           title="Удалить">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted">
+                    <i class="bi bi-inbox"></i> Нет транзакций
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Динамическая фильтрация категорий и подкатегорий в фильтрах
+    $(document).ready(function() {
+        // При изменении типа в фильтре
+        $('#filter_type').change(function() {
+            var typeId = $(this).val();
+            var categorySelect = $('#filter_category');
+            var subcategorySelect = $('#filter_subcategory');
+            
+            // Сбрасываем подкатегории
+            subcategorySelect.html('<option value="">Все</option>');
+            
+            if (typeId) {
+                $.ajax({
+                    url: '{% url "get_categories_by_type" %}',
+                    data: {'type_id': typeId},
+                    success: function(data) {
+                        categorySelect.html('<option value="">Все</option>');
+                        $.each(data, function(index, category) {
+                            categorySelect.append(
+                                $('<option></option>').val(category.id).text(category.name)
+                            );
+                        });
+                    }
+                });
+            } else {
+                categorySelect.html('<option value="">Все</option>');
+                {% for category in filter_form.category.field.queryset %}
+                categorySelect.append('<option value="{{ category.id }}">{{ category.name }}</option>');
+                {% endfor %}
+            }
+        });
+        
+        // При изменении категории в фильтре
+        $('#filter_category').change(function() {
+            var categoryId = $(this).val();
+            var subcategorySelect = $('#filter_subcategory');
+            
+            if (categoryId) {
+                $.ajax({
+                    url: '{% url "get_subcategories_by_category" %}',
+                    data: {'category_id': categoryId},
+                    success: function(data) {
+                        subcategorySelect.html('<option value="">Все</option>');
+                        $.each(data, function(index, subcategory) {
+                            subcategorySelect.append(
+                                $('<option></option>').val(subcategory.id).text(subcategory.name)
+                            );
+                        });
+                    }
+                });
+            } else {
+                subcategorySelect.html('<option value="">Все</option>');
+                {% for subcategory in filter_form.subcategory.field.queryset %}
+                subcategorySelect.append('<option value="{{ subcategory.id }}">{{ subcategory.name }}</option>');
+                {% endfor %}
+            }
+        });
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,151 @@
+[
+  {
+    "model": "dds_app.status",
+    "pk": 1,
+    "fields": {
+      "name": "Бизнес",
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.status",
+    "pk": 2,
+    "fields": {
+      "name": "Личное",
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.status",
+    "pk": 3,
+    "fields": {
+      "name": "Налог",
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.type",
+    "pk": 1,
+    "fields": {
+      "name": "Пополнение",
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.type",
+    "pk": 2,
+    "fields": {
+      "name": "Списание",
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.category",
+    "pk": 1,
+    "fields": {
+      "name": "Инфраструктура",
+      "type": 2,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.category",
+    "pk": 2,
+    "fields": {
+      "name": "Маркетинг",
+      "type": 2,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.category",
+    "pk": 3,
+    "fields": {
+      "name": "Зарплата",
+      "type": 1,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.category",
+    "pk": 4,
+    "fields": {
+      "name": "Продажи",
+      "type": 1,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 1,
+    "fields": {
+      "name": "VPS",
+      "category": 1,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 2,
+    "fields": {
+      "name": "Proxy",
+      "category": 1,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 3,
+    "fields": {
+      "name": "Farpost",
+      "category": 2,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 4,
+    "fields": {
+      "name": "Avito",
+      "category": 2,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 5,
+    "fields": {
+      "name": "Основная зарплата",
+      "category": 3,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 6,
+    "fields": {
+      "name": "Премия",
+      "category": 3,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 7,
+    "fields": {
+      "name": "Товары",
+      "category": 4,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  },
+  {
+    "model": "dds_app.subcategory",
+    "pk": 8,
+    "fields": {
+      "name": "Услуги",
+      "category": 4,
+      "created_at": "2025-01-15T12:00:00Z"
+    }
+  }
+]
+
